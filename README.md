@@ -129,7 +129,8 @@ src/
 
 | Hash | Message |
 |------|---------|
-| `a1fc495` | fix(ui): fix contrast, focus, motion and narrow layouts |
+| `e474b6c` | docs(ui): add UI check report |
+| `3becf85` | fix(ui): fix contrast, focus, motion and narrow layouts |
 | `a56f28e` | fix(a11y): make status and sort controls accessible |
 | `20707e7` | ci(release): add automated tag-triggered release workflow, changelog parser, and packaging script |
 | `6273b8c` | fix(metrics): prevent timeout cascades with adaptive timeouts, process caching and anti-overlapping guard |
