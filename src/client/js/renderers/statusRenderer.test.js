@@ -30,6 +30,23 @@ describe('StatusRenderer', () => {
         assert.equal(reconnectBanner.classList.contains('visible'), true)
     })
 
+    it('creates the reconnect control as a keyboard-operable button', () => {
+        const previousDocument = globalThis.document
+        globalThis.document = {
+            createElement: (tag) => createFakeElement(tag),
+            body: createFakeElement('body'),
+            querySelector: () => null,
+            getElementById: () => null,
+        }
+        try {
+            const renderer = new StatusRenderer()
+            assert.equal(renderer.reconnectButton.tagName, 'BUTTON')
+            assert.equal(renderer.reconnectButton.getAttribute('type'), 'button')
+        } finally {
+            globalThis.document = previousDocument
+        }
+    })
+
     it('renders global metric status for ok, degraded and critical', () => {
         const systemStatusEl = createFakeElement('span')
         const timeEl = createFakeElement('span')

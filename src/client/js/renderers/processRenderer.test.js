@@ -33,6 +33,24 @@ describe('ProcessRenderer', () => {
         assert.equal(listEl.innerHTML.includes('transporter.exe'), true)
     })
 
+    it('exposes the active sort button through aria-pressed', () => {
+        const listEl = createFakeElement('div')
+        const totalCountEl = createFakeElement('span')
+        const toggleEl = createFakeElement('div')
+        const cpuBtn = createFakeElement('button')
+        const memBtn = createFakeElement('button')
+        cpuBtn.dataset.sort = 'cpu'
+        memBtn.dataset.sort = 'memory'
+        memBtn.closest = () => memBtn
+        toggleEl.querySelectorAll = () => [cpuBtn, memBtn]
+
+        new ProcessRenderer({ listEl, totalCountEl, toggleEl })
+        toggleEl.dispatchEvent({ type: 'click', target: memBtn })
+
+        assert.equal(memBtn.getAttribute('aria-pressed'), 'true')
+        assert.equal(cpuBtn.getAttribute('aria-pressed'), 'false')
+    })
+
     it('handles offline processes status gracefully', () => {
         const listEl = createFakeElement('div')
         const totalCountEl = createFakeElement('span')

@@ -10,9 +10,16 @@ export function createFakeElement(tagName = 'div') {
     const datasets = {}
     const listeners = {}
     const children = []
+    const attributes = {}
 
     return {
         tagName: tagName.toUpperCase(),
+        setAttribute(name, value) {
+            attributes[name] = String(value)
+        },
+        getAttribute(name) {
+            return name in attributes ? attributes[name] : null
+        },
         textContent: '',
         innerHTML: '',
         style: styles,

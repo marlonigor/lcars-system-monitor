@@ -27,7 +27,10 @@ export class ProcessRenderer {
             // Update active state
             if (this._toggleEl.querySelectorAll) {
                 this._toggleEl.querySelectorAll('.lcars-button').forEach((b) => {
-                    b.classList.toggle('active', b.dataset.sort === this._sortBy)
+                    const isActive = b.dataset.sort === this._sortBy
+                    b.classList.toggle('active', isActive)
+                    // Leitores de tela nao percebem a classe visual; aria-pressed comunica o estado do toggle.
+                    b.setAttribute('aria-pressed', String(isActive))
                 })
             }
 

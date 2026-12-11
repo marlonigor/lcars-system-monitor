@@ -18,7 +18,9 @@ export class StatusRenderer {
     }
 
     _createReconnectBanner() {
-        this._reconnectBanner = document.createElement('div')
+        // <button> nativo: um <div> com clique nao recebe foco nem responde a Enter/Espaco (WCAG 2.1.1).
+        this._reconnectBanner = document.createElement('button')
+        this._reconnectBanner.setAttribute('type', 'button')
         this._reconnectBanner.className = 'lcars-reconnect-banner'
         this._reconnectBanner.textContent = '▶ RECONNECT'
         document.body.appendChild(this._reconnectBanner)
