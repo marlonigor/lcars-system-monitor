@@ -58,7 +58,9 @@ body {
 /* --- App Layout --- */
 .lcars-app {
   display: grid;
-  grid-template-columns: var(--lcars-elbow-width) 1fr;
+  /* minmax(0, 1fr): com 1fr puro a coluna nao encolhia abaixo do conteudo nowrap das barras
+     e estourava a viewport em 320 px. */
+  grid-template-columns: var(--lcars-elbow-width) minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   grid-template-areas:
     "header topbar"
@@ -570,16 +572,27 @@ body {
   transition: opacity 0.2s ease;
 }
 
+/* Hover clareia em vez de esmaecer: estado interativo deve aumentar o contraste, nao reduzi-lo. */
 .lcars-button:hover {
-  opacity: 0.85;
+  filter: brightness(1.15);
 }
 
-.lcars-button.active {
-  opacity: 1;
-}
-
+/* Inativo como contorno: opacity 0.4 deixava o texto em 2.15:1 (MEM) e 3.02:1 (CPU),
+   abaixo de 4.5:1. Contorno com texto colorido sobre o painel fica acima de 7:1. */
 .lcars-button:not(.active) {
-  opacity: 0.4;
+  background-color: transparent;
+  color: var(--lcars-tanoi);
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.lcars-button.lcars-color-gold:not(.active) {
+  color: var(--lcars-gold);
+}
+
+.lcars-button:focus-visible,
+.lcars-reconnect-banner:focus-visible {
+  outline: 2px solid var(--lcars-sky);
+  outline-offset: 2px;
 }
 
 /* --- Unavailable State --- */
@@ -740,6 +753,7 @@ body {
   letter-spacing: 2px;
   text-transform: uppercase;
   padding: 8px 24px;
+  border: none;
   border-radius: var(--lcars-button-radius);
   cursor: pointer;
   z-index: 200;
@@ -804,4 +818,101 @@ body {
 .lcars-incident-banner.alert-yellow {
   background: var(--lcars-gold);
   border-left-color: var(--lcars-orange);
+}
+
+/* --- Reduced Motion ---
+   Pulso, piscar e scanline rodam em loop infinito; WCAG 2.2.2 e 2.3.3 pedem que parem
+   quando o usuario prefere menos movimento. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- Narrow Viewports (zoom 200% e 320 px) ---
+   O grid fixo de 150 px + paineis lado a lado cortava conteudo; empilha e enxuga as barras. */
+@media (max-width: 900px) {
+  .lcars-row {
+    flex-direction: column;
+    flex: none;
+  }
+
+  .lcars-panel {
+    min-height: 240px;
+  }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --lcars-elbow-width: 72px;
+    --lcars-elbow-radius: 28px;
+  }
+
+  .lcars-title {
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  /* Barra de preenchimento cede o espaco para hostname/plataforma/uptime. */
+  .lcars-topbar .lcars-bar-h.lcars-color-gold {
+    display: none;
+  }
+
+  .lcars-sysinfo-strip {
+    flex: 1;
+    padding: 0 4px;
+  }
+
+  /* Ponto de montagem + texto de uso ocupavam a linha e a barra encolhia a ~0 px. */
+  .lcars-disk-card {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .lcars-disk-bar {
+    flex-basis: 100%;
+    order: 3;
+  }
+
+  .lcars-header .lcars-label {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+
+  .lcars-bar-h {
+    min-width: 12px;
+  }
+
+  .lcars-topbar .lcars-bracket {
+    display: none;
+  }
+
+  .lcars-topbar,
+  .lcars-bottombar {
+    overflow: hidden;
+  }
+
+  .lcars-metric-row {
+    flex-wrap: wrap;
+  }
+
+  .lcars-sysinfo-strip,
+  .lcars-bottombar .lcars-bracket {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .lcars-sysinfo-item,
+  .lcars-bracket-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lcars-bracket-text {
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
 }
